@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PRIME GHOST — Verification</title>
+  <style>
+    :root {
+      --bg-dark: #050811;
+      --card-bg: rgba(13, 21, 38, 0.72);
+      --card-border: rgba(255, 51, 79, 0.24);
+      --cyan: #ff334f;
+      --green: #ff334f;
+      --danger: #ff4d6d;
+      --warn: #ffb703;
+      --text-main: #eef6ff;
+      --text-muted: #8fa3bf;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient neon glow background */
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.28;
+      z-index: 0;
+      pointer-events: none;
+      animation: floatGlow 9s ease-in-out infinite alternate;
+    }
+    body::before {
+      background: var(--cyan);
+      top: -90px;
+      left: -80px;
+    }
+    body::after {
+      background: var(--green);
+      bottom: -90px;
+      right: -80px;
+      animation-delay: 2.5s;
+    }
+    @keyframes floatGlow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, 18px) scale(1.08); }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 28px rgba(255, 51, 79, 0.08);
+      animation: cardIn 0.45s ease-out;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 51, 79, 0.08);
+      border: 1px solid rgba(255, 51, 79, 0.30);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #ffffff, var(--cyan), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .timer-label { color: var(--text-muted); }
+    .timer-value {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+    }
+
+    .steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .step-pill {
+      flex: 1;
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+    .step-pill.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 245, 255, 0.1);
+    }
+    .step-pill.done {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(0, 255, 136, 0.1);
+    }
+
+    .panel {
+      background: rgba(5, 10, 22, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+    }
+
+    .human-check {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 245, 255, 0.24);
+      background: rgba(0, 245, 255, 0.05);
+      margin-bottom: 14px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .human-check:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 245, 255, 0.09);
+    }
+    .human-check input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+    .human-check span {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #00d2ff, #00f5ff);
+      color: #04101b;
+      box-shadow: 0 8px 24px rgba(255, 51, 79, 0.30);
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #00d97e, #00ff88);
+      color: #03150c;
+      box-shadow: 0 8px 24px rgba(0, 255, 136, 0.3);
+    }
+
+    .status-box {
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .status-error {
+      background: rgba(255, 77, 109, 0.12);
+      border: 1px solid rgba(255, 77, 109, 0.4);
+      color: #ffb3c1;
+    }
+    .status-success {
+      background: rgba(0, 255, 136, 0.1);
+      border: 1px solid rgba(0, 255, 136, 0.35);
+      color: #b7ffda;
+    }
+    .status-info {
+      background: rgba(255, 51, 79, 0.08);
+      border: 1px solid rgba(255, 51, 79, 0.25);
+      color: #c2f8ff;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255, 51, 79, 0.2);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 14px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none !important; }
+
+    .footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand-badge">🛡️ PRIME GHOST VERIFICATION</div>
+    <h1>FREE PREMIUM ACCESS</h1>
+    <p class="subtitle">Complete the verification process to unlock temporary SRC access for the next few hours.</p>
+
+    <div id="timerBar" class="timer-bar hidden">
+      <span class="timer-label">⏳ Session Validity</span>
+      <span id="timerValue" class="timer-value">10:00</span>
+    </div>
+
+    <div id="stepsBar" class="steps hidden">
+      <div id="step1Pill" class="step-pill active">1. Human Check</div>
+      <div id="step2Pill" class="step-pill">2. Continue</div>
+      <div id="step3Pill" class="step-pill">3. Activate</div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingView" class="panel" style="text-align:center;">
+      <div class="spinner"></div>
+      <p style="font-size:13.5px;color:var(--text-muted);">Validating secure verification session…</p>
+    </div>
+
+    <!-- Step 1: Human Verification -->
+    <div id="step1View" class="panel hidden">
+      <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:12px;">
+        <strong style="color:var(--text-main);">Step 1:</strong> Confirm you are human to generate your secure continuation link.
+      </p>
+      <label class="human-check" for="humanCheckbox">
+        <input type="checkbox" id="humanCheckbox" />
+        <span>I am human — verify my session</span>
+      </label>
+      <button id="verifyBtn" class="btn btn-cyan" disabled>VERIFY NOW</button>
+    </div>
+
+    <!-- Step 2: VPLINK Continue -->
+    <div id="step2View" class="panel hidden">
+      <div class="status-box status-success">
+        ✅ Human verification completed! Tap below to continue through the verification link.
+      </div>
+      <a id="continueLink" href="#" rel="noopener noreferrer" class="btn btn-green">
+        TAP HERE TO CONTINUE
+      </a>
+    </div>
+
+    <!-- Step 3: Completion / Telegram Deep Link -->
+    <div id="completeView" class="panel hidden">
+      <div class="status-box status-success">
+        🎉 Verification complete! Tap the button below to open Telegram and activate your FREE PREMIUM ACCESS.
+      </div>
+      <a id="telegramDeepLink" href="#" class="btn btn-green">
+        🚀 ACTIVATE IN TELEGRAM
+      </a>
+    </div>
+
+    <!-- Error / Expired / Bypass State -->
+    <div id="errorView" class="panel hidden">
+      <div id="errorBox" class="status-box status-error"></div>
+      <p style="font-size:12.5px;color:var(--text-muted);text-align:center;">
+        Return to the PRIME GHOST Telegram bot to generate a fresh verification link.
+      </p>
+    </div>
+
+    <div class="footer">Secured by PRIME GHOST • Single-Use Encrypted Session</div>
+  </main>
+
+  <script>
+    (function () {
+      const qs = new URLSearchParams(window.location.search);
+      const INITIAL_STATE = { mode: "verify", verify_token: qs.get("token") || "" };
+      // Public backend URL only (never place VPLINK API secrets here).
+      const API_BASE = "https://adopted-experimental-caribbean-layout.trycloudflare.com".replace(/\/$/, "");
+      const loadingView = document.getElementById("loadingView");
+      const step1View = document.getElementById("step1View");
+      const step2View = document.getElementById("step2View");
+      const completeView = document.getElementById("completeView");
+      const errorView = document.getElementById("errorView");
+      const errorBox = document.getElementById("errorBox");
+      const timerBar = document.getElementById("timerBar");
+      const timerValue = document.getElementById("timerValue");
+      const stepsBar = document.getElementById("stepsBar");
+      const step1Pill = document.getElementById("step1Pill");
+      const step2Pill = document.getElementById("step2Pill");
+      const step3Pill = document.getElementById("step3Pill");
+      const humanCheckbox = document.getElementById("humanCheckbox");
+      const verifyBtn = document.getElementById("verifyBtn");
+      const continueLink = document.getElementById("continueLink");
+      const telegramDeepLink = document.getElementById("telegramDeepLink");
+      const retryBtn = document.getElementById("retryBtn");
+
+      let currentChallenge = "";
+      let verifyToken = INITIAL_STATE.verify_token || "";
+      let countdownTimer = null;
+
+      function hideAll() {
+        loadingView.classList.add("hidden");
+        step1View.classList.add("hidden");
+        step2View.classList.add("hidden");
+        completeView.classList.add("hidden");
+        errorView.classList.add("hidden");
+      }
+
+      function showError(msg) {
+        hideAll();
+        errorBox.textContent = msg || "Verification session is no longer valid.";
+        errorView.classList.remove("hidden");
+        if (countdownTimer) clearInterval(countdownTimer);
+      }
+
+      function startTimer(seconds) {
+        let rem = Math.max(0, parseInt(seconds || 0, 10));
+        timerBar.classList.remove("hidden");
+        function render() {
+          const m = Math.floor(rem / 60);
+          const s = rem % 60;
+          timerValue.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+          if (rem <= 0) {
+            clearInterval(countdownTimer);
+            showError("⏳ This verification session has expired. Please generate a fresh link in Telegram.");
+          }
+          rem -= 1;
+        }
+        render();
+        countdownTimer = setInterval(render, 1000);
+      }
+
+      function showStep2(shortUrl) {
+        hideAll();
+        stepsBar.classList.remove("hidden");
+        step1Pill.className = "step-pill done";
+        step2Pill.className = "step-pill active";
+        step3Pill.className = "step-pill";
+        continueLink.href = shortUrl;
+        step2View.classList.remove("hidden");
+      }
+
+      function showComplete(deepLink) {
+        hideAll();
+        timerBar.classList.add("hidden");
+        stepsBar.classList.remove("hidden");
+        step1Pill.className = "step-pill done";
+        step2Pill.className = "step-pill done";
+        step3Pill.className = "step-pill active";
+        telegramDeepLink.href = deepLink;
+        completeView.classList.remove("hidden");
+      }
+
+      // Direct completion mode rendered by /complete/<nonce>
+      if (INITIAL_STATE.mode === "complete") {
+        if (INITIAL_STATE.ok && INITIAL_STATE.telegram_deep_link) {
+          showComplete(INITIAL_STATE.telegram_deep_link);
+        } else {
+          showError(INITIAL_STATE.message || "Verification could not be completed.");
+        }
+        return;
+      }
+
+      humanCheckbox.addEventListener("change", function () {
+        verifyBtn.disabled = !humanCheckbox.checked;
+      });
+
+      verifyBtn.addEventListener("click", async function () {
+        if (!humanCheckbox.checked || !verifyToken || !currentChallenge) return;
+        verifyBtn.disabled = true;
+        verifyBtn.textContent = "VERIFYING…";
+        try {
+          const resp = await fetch(API_BASE + "/api/verify/human", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              verify_token: verifyToken,
+              challenge: currentChallenge,
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok || !data.short_url) {
+            showError(data.message || "Verification failed. Please generate a fresh link.");
+            return;
+          }
+          showStep2(data.short_url);
+        } catch (err) {
+          showError("Network error while contacting verification server. Please try again.");
+        }
+      });
+
+      async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(url, { ...options, signal: controller.signal, cache: "no-store" });
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      async function bootSession() {
+        if (!verifyToken) {
+          showError("Missing verification token.");
+          return;
+        }
+        if (!API_BASE || API_BASE.includes("YOUR-BACKEND-HOST")) {
+          showError("Verification backend URL abhi configure nahi hai. Netlify par HTML host hoti hai; verify_server.py ko public HTTPS backend par run karke uska URL index.html mein set karein.");
+          return;
+        }
+        try {
+          const resp = await fetchWithTimeout(API_BASE + "/api/session/" + encodeURIComponent(verifyToken));
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) {
+            showError(data.message || "This verification link is invalid or expired.");
+            return;
+          }
+          currentChallenge = data.challenge || "";
+          startTimer(data.remaining_seconds);
+          stepsBar.classList.remove("hidden");
+          if (data.human_verified && data.vplink_short_url) {
+            showStep2(data.vplink_short_url);
+          } else {
+            hideAll();
+            step1View.classList.remove("hidden");
+          }
+        } catch (err) {
+          showError(err && err.name === "AbortError" ? "Verification server timed out. Backend service start hai ya nahi check karke retry karein." : "Could not connect to verification server.");
+        }
+      }
+
+      if (retryBtn) retryBtn.addEventListener("click", function () {
+        hideAll();
+        loadingView.classList.remove("hidden");
+        bootSession();
+      });
+
+      bootSession();
+    })();
+  </script>
+</body>
+</html>
